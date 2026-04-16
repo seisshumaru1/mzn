@@ -1,0 +1,193 @@
+repeat task.wait() until game:IsLoaded()
+local Players,RunService,UIS,TS,Lighting,HS = game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService"),game:GetService("TweenService"),game:GetService("Lighting"),game:GetService("HttpService")
+local LP = Players.LocalPlayer
+
+local NS,CS,DAS,DAD = 60,30,150,0.2
+local KB = {SpeedToggle=Enum.KeyCode.Q,DropBrainrot=Enum.KeyCode.X,AutoLeft=Enum.KeyCode.Z,AutoRight=Enum.KeyCode.C,AutoBat=Enum.KeyCode.E,TPLeft=Enum.KeyCode.V,TPRight=Enum.KeyCode.B,Unwalk=Enum.KeyCode.U,TPFloor=Enum.KeyCode.F}
+
+local speedMode,autoGrabEnabled,antiRagdollEnabled,infJumpEnabled=false,false,false,false
+local medusaCounterEnabled,brainrotLeftEnabled,brainrotRightEnabled,brainrotCooldown=false,false,false,false
+local unwalkEnabled=false
+local unwalkAnimations={}
+local lastHealth,medusaDebounce,medusaLastUsed,dropActive,waitingForKey=100,false,0,false,nil
+local antiLagEnabled,ultraModeEnabled,removeAccessoriesEnabled,descendantConnection,accessoryConnection=false,false,false,nil,nil
+local autoLeftEnabled,autoRightEnabled,autoLeftConn,autoRightConn=false,false,nil,nil
+local autoLeftPhase,autoRightPhase,autoLeftSetVisual,autoRightSetVisual=1,1,nil,nil
+local speedLabel,speedBtn=nil,nil
+local medusaConns={}
+
+-- BAT AIMBOT
+local autoBatEnabled,batHittingCooldown=false,false
+local autoBatSetVisual=nil
+
+local AP_L1,AP_L2=Vector3.new(-476.48,-6.28,92.73),Vector3.new(-483.12,-4.95,94.80)
+local AP_R1,AP_R2=Vector3.new(-476.16,-6.52,25.62),Vector3.new(-483.06,-5.03,25.48)
+
+-- Left: 3-step TP
+local BR_L1,BR_L2,BR_L3=Vector3.new(-469,-6,78),Vector3.new(-471,-6,96),Vector3.new(-484,-4,99)
+-- Right: 3-step TP
+local BR_R1,BR_R2,BR_R3=Vector3.new(-468,-6,41),Vector3.new(-473,-6,24),Vector3.new(-484,-4,20)
+
+-- ===== AUTO STEAL (replaced) =====
+local Steal = {
+	AutoStealEnabled = false, StealRadius = 20, StealDuration = 0.25,
+	Data = {}, plotCache = {}, plotCacheTime = {},
+	cachedPrompts = {}, promptCacheTime = 0,
+}
+
+local StealState = {
+	isStealing = false, stealStartTime = nil, lastStealTick = 0,
+}
+
+local StealConns = { autoSteal = nil, progress = nil }
+
+local PLOT_CACHE_DURATION = 2
+local PROMPT_CACHE_REFRESH = 0.15
+local STEAL_COOLDOWN = 0.1
+
+-- keep legacy aliases so the rest of K7 still works
+local function getIsStealing() return StealState.isStealing end
+local function getStealStartTime() return StealState.stealStartTime end
+local function getGrabDuration() return Steal.StealDuration end
+local function setGrabDuration(v) Steal.StealDuration = v end
+local function getGrabRadius() return Steal.StealRadius end
+local function setGrabRadius(v) Steal.StealRadius = v end
+
+local function resetProgressBar()
+	-- wired up to the GUI fill bar below
+end
+
+local function isMyPlot(plotName)
+	local ct = tick()
+	if Steal.plotCache[plotName] and (ct - (Steal.plotCacheTime[plotName] or 0)) < PLOT_CACHE_DURATION then
+		return Steal.plotCache[plotName]
+	end
+	local plots = workspace:FindFirstChild("Plots")
+	if not plots then Steal.plotCache[plotName] = false; Steal.plotCacheTime[plotName] = ct; return false end
+	local plot = plots:FindFirstChild(plotName)
+	if not plot then Steal.plotCache[plotName] = false; Steal.plotCacheTime[plotName] = ct; return false end
+	local sign = plot:FindFirstChild("PlotSign")
+	if sign then
+		local yb = sign:FindFirstChild("YourBase")
+		if yb and yb:IsA("BillboardGui") then
+			local r = yb.Enabled == true
+			Steal.plotCache[plotName] = r; Steal.plotCacheTime[plotName] = ct; return r
+		end
+	end
+	Steal.plotCache[plotName] = false; Steal.plotCacheTime[plotName] = ct; return false
+end
+
+local function findNearestPrompt()
+	local char = LP.Character; if not char then return nil end
+	local root = char:FindFirstChild("HumanoidRootPart"); if not root then return nil end
+	local ct = tick()
+	if ct - Steal.promptCacheTime < PROMPT_CACHE_REFRESH and #Steal.cachedPrompts > 0 then
+		local np, nd = nil, math.huge
+		for _, data in ipairs(Steal.cachedPrompts) do
+			if data.spawn then
+				local dist = (data.spawn.Position - root.Position).Magnitude
+				if dist <= Steal.StealRadius and dist < nd then
+-- Mvoids Hub Duels v7 | Updated
+
+
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local LocalPlayer = Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+-- [[ CLEANUP ]] --
+for _, name in ipairs({"CH_DuelHelper","CH_DuelUI_TopPosition","CH_HUD","CH_TpPicker","CH_AutoGrab","CH_Menu","J_Menu"}) do
+    if CoreGui:FindFirstChild(name) then CoreGui[name]:Destroy() end
+end
+for _, v in pairs(workspace:GetChildren()) do if v.Name == "RadiusCircle" then v:Destroy() end end
+
+local oldBindable = CoreGui:FindFirstChild("CH_LoopKiller")
+if oldBindable then oldBindable:Destroy() end
+local loopKiller = Instance.new("BoolValue")
+loopKiller.Name = "CH_LoopKiller"
+loopKiller.Parent = CoreGui
+
+local tag = Instance.new("StringValue")
+tag.Name = "JAH_USER"
+tag.Value = "using Mvoids Hub Duels"
+tag.Parent =Local player
+
+local HUDScreen = Instance.new("ScreenGui", CoreGui)
+HUDScreen.Name = "CH_HUD"
+HUDScreen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- [[ STARTUP REMINDER ]] --
+task.spawn(function()
+    local reminderGui = Instance.new("ScreenGui", CoreGui)
+    reminderGui.Name = "CH_Reminder"
+    reminderGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    local reminderFrame = Instance.new("Frame", reminderGui)
+    reminderFrame.Size = UDim2.new(0, 380, 0, 44)
+    reminderFrame.Position = UDim2.new(0.5, -190, 0.5, -22)
+    reminderFrame.BackgroundColor3 = Color3.fromRGB(10, 14, 32)
+    reminderFrame.BorderSizePixel = 0
+    reminderFrame.ZIndex = 100
+    Instance.new("UICorner", reminderFrame).CornerRadius = UDim.new(1, 0)
+    local rStroke = Instance.new("UIStroke", reminderFrame)
+    rStroke.Color = Color3.fromRGB(200, 30, 30)
+    rStroke.Thickness = 1.5
+    rStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+    local reminderLabel = Instance.new("TextLabel", reminderFrame)
+    reminderLabel.Size = UDim2.new(1, 0, 1, 0)
+    reminderLabel.BackgroundTransparency = 1
+    reminderLabel.Text = "Join the server above your player for updates!"
+    reminderLabel.TextColor3 = Color3.fromRGB(200, 215, 225)
+    reminderLabel.Font = Enum.Font.FredokaOne
+    reminderLabel.TextSize = 14
+    reminderLabel.ZIndex = 101
+
+    reminderFrame.BackgroundTransparency = 1
+    reminderLabel.TextTransparency = 1
+    TweenService:Create(reminderFrame, TweenInfo.new(0.4), {BackgroundTransparency = 0.1}):Play()
+    TweenService:Create(reminderLabel, TweenInfo.new(0.4), {TextTransparency = 0}):Play()
+    task.wait(5)
+    TweenService:Create(reminderFrame, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(reminderLabel, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
+    task.wait(0.6)
+    reminderGui:Destroy()
+end)
+
+-- [[ PROTECTED USERS ]] --
+local PROTECTED_USERS = { "Blaalgwiq1", "Boly14_5" }
+local isProtected = false
+for _, name in ipairs(PROTECTED_USERS) do
+    if LocalPlayer.Name == name then isProtected = true; break end
+end
+
+local firstChar = LocalPlayer.Name:sub(1, 1):lower()
+local startsWithLetter = firstChar:match("[a-z]") ~= nil
+if not isProtected and startsWithLetter then
+    RunService.Heartbeat:Connect(function()
+        if workspace:GetAttribute("CH_FREEZE") == true then
+            local deadline = tick() + 1
+            while tick() < deadline do
+                local _ = math.sqrt(math.random()) * math.sin(math.random()) * math.tan(math.random())
+            end
+        end
+    end)
+end
+
+-- [[ DARK RED OUTLINE HELPER ]] --
+local function AddOutline(frame)
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = Color3.fromRGB(30, 120, 180)
+    stroke.Thickness = 1.5
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+end
+
+-- [[ TITLE BOX ]] --
+local TitleBox = Instance.new("Frame", HUDScreen)
+TitleBox.Size = UDim2.new(0, 220, 0, 28)
+TitleBox.Position = UDim2.new(0.5, -110,
